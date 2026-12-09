@@ -20,6 +20,24 @@ def test_pagina_principal_devuelve_el_chat(cliente: TestClient):
     assert "Asistente de la ferretería" in respuesta.text
 
 
+def test_pagina_principal_incluye_evaluacion_mensajeria_y_subida(cliente: TestClient):
+    """La web permite probar evaluación, mensajería y subida sin curl."""
+    respuesta = cliente.get("/")
+    assert respuesta.status_code == 200
+    texto = respuesta.text
+    assert "Evaluación" in texto
+    assert "Ejecutar evaluación" in texto
+    assert "Canal de mensajería" in texto
+    assert "Ver menú" in texto
+    assert "Pedir una cita" in texto
+    assert "Ver citas registradas" in texto
+    assert "Subir un documento" in texto
+    assert "Estado del asistente" in texto
+    assert "/evaluacion" in texto
+    assert "/mensajeria/webhook" in texto
+    assert "/mensajeria/citas" in texto
+
+
 def test_pregunta_por_api_responde_con_citas(cliente: TestClient):
     respuesta = cliente.post("/preguntas", json={"pregunta": "¿Cuál es el horario entre semana?"})
     assert respuesta.status_code == 200

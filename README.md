@@ -9,6 +9,20 @@ de IA externa ni necesita claves.
 Cuando la pregunta no está en los documentos, dice explícitamente
 **«No lo sé»** en lugar de inventar una respuesta.
 
+## Probar con interfaz
+
+1. Clona el repositorio:
+   ```bash
+   git clone https://github.com/angelkaifer/asistente-ia-pyme.git
+   cd asistente-ia-pyme
+   ```
+2. Haz doble clic en `iniciar.bat` (Windows) o ejecuta `./iniciar.sh` (Linux).
+3. Abre el navegador en <http://127.0.0.1:8104/> (se abre solo).
+
+Desde la web se prueba todo: preguntas con citas, subir documentos,
+evaluación (8 preguntas) y canal de mensajería (menú 1-4, traspaso a una
+persona, citas, audio/imagen pendientes de revisión).
+
 ## Qué hace
 
 - Sube documentos `.txt` y `.md` y los indexa (por secciones y párrafos).

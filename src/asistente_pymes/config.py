@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Ajustes(BaseSettings):
     """Ajustes de la aplicación, todos con valor por defecto seguro."""
 
-    model_config = SettingsConfigDict(env_prefix="ASISTENTE_")
+    model_config = SettingsConfigDict(env_prefix="ASISTENTE_", env_file=".env")
 
     host: str = "127.0.0.1"
     puerto: int = 8000
