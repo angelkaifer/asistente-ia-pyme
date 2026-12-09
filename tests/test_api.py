@@ -38,6 +38,18 @@ def test_pagina_principal_incluye_evaluacion_mensajeria_y_subida(cliente: TestCl
     assert "/mensajeria/citas" in texto
 
 
+def test_rediseno_chat_preguntas_ejemplo_y_no_lo_se(cliente: TestClient):
+    """Rediseño: el chat es el protagonista, con ejemplos y el «No lo sé» visible."""
+    texto = cliente.get("/").text
+    assert "Hola, soy el asistente de la ferretería" in texto  # mensaje de bienvenida
+    assert "¿Cuál es el horario entre semana?" in texto  # pregunta de ejemplo
+    assert "¿Cuánto cuesta el envío a domicilio?" in texto
+    assert "No lo sé: eso no está en los documentos de la tienda" in texto
+    assert 'id="chat"' in texto
+    assert 'id="ejemplos"' in texto
+    assert "El mostrador de la ferretería" in texto  # identidad documentada en el CSS
+
+
 def test_pregunta_por_api_responde_con_citas(cliente: TestClient):
     respuesta = cliente.post("/preguntas", json={"pregunta": "¿Cuál es el horario entre semana?"})
     assert respuesta.status_code == 200

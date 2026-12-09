@@ -211,3 +211,70 @@ eliminaron tras la verificación.
   real mediante el puerto `PuertoLLM`, persistir las citas del canal de
   mensajería (hoy solo en memoria) y publicar en GitHub (pasos en
   `documentos/asistente-ia-pyme.md`, sin ejecutar).
+
+## Rediseño de la interfaz (2026-12-09)
+
+Identidad propia: «El mostrador de la ferretería» — una conversación con el
+dependiente que conoce la tienda, distinta de los proyectos 1-4 (ventas,
+gestoría, pizarra comercial, consola de datos). Verde mostrador `#1c4636` +
+mostaza de herramienta `#e8a317` sobre gris verdoso `#e9efe9`; el «No lo sé»
+tiene su propia insignia terracota `#9c3d1e`. Documentada en un comentario al
+principio del CSS de la página de chat (`PAGINA_CHAT` en `api.py`).
+
+Qué cambió, sección por sección:
+
+- Cabecera con avatar «HR», nombre y estado «En línea», y explicación de que
+  responde solo con los documentos de la tienda.
+- El chat es el protagonista (columna ancha a la izquierda; en móvil, primero
+  y a una columna): burbujas verdes para el usuario y blancas para el
+  asistente, mensaje de bienvenida del asistente, indicador «El mostrador está
+  consultando los documentos…» mientras responde, compositor fijo al pie del
+  chat y botón Enviar desactivado mientras espera respuesta.
+- Preguntas de ejemplo clicables («¿Cuál es el horario?», «¿Cuánto cuesta el
+  envío?», «¿Puedo devolver un producto?», «¿Cuál es la capital de Francia?»)
+  que rellenan y envían la pregunta.
+- Citas como fichas visibles («Fuente: horarios.md — Horario entre semana»)
+  en vez de una línea de texto pequeña.
+- El «No lo sé» ahora es una caja terracota dentro de la burbuja, explicada:
+  «eso no está en los documentos de la tienda, así que prefiero no
+  inventarlo».
+- Columna del mostrador a la derecha: Estado del asistente (documentos como
+  fichas además de la lista), Subir un documento, Evaluación (con la
+  puntuación grande, p. ej. «8/8 preguntas superadas (100.0 %)») y Canal de
+  mensajería (menú 1-4 en rejilla, traspaso y citas).
+- Accesibilidad: foco visible mostaza, `aria-live` en el chat y en la
+  mensajería, `prefers-reduced-motion` respetado, responsive (el chat funciona
+  a una columna en móvil con el campo de texto siempre a mano).
+
+Sin cambios de endpoints ni de dominio. Funciones conservadas todas: chat
+con citas, estado/documentos, subida `.txt`/`.md`, evaluación y mensajería
+completa.
+
+### Prueba en vivo (puerto 8144, datos temporales, servidor parado tras la prueba)
+
+| Comprobación | Resultado |
+| --- | --- |
+| `GET /` | 200, HTML nuevo («El mostrador de la ferretería», bienvenida, preguntas de ejemplo, insignia «No lo sé») |
+| `GET /salud` | 4 documentos / 30 fragmentos |
+| `POST /preguntas` «¿Cuál es el horario entre semana?» | 200, `sabe: true`, confianza 0.444, citas a `horarios.md — Horario entre semana` |
+| `POST /preguntas` «¿Cuál es la capital de Francia?» | 200, `sabe: false`, citas `[]`, «No lo sé…» |
+| `POST /evaluacion` | 100.0, superadas 8/8 |
+| `POST /documentos` (`garantias.md`) | 201; salud pasa a 5 documentos / 31 fragmentos solo en esa instancia |
+| `POST /mensajeria/webhook` «menú» | `responder`, menú con las 4 opciones |
+| `POST /mensajeria/webhook` «4» | `traspaso_humano` |
+| `POST /mensajeria/webhook` «Quiero pedir una cita para el lunes» | `cita_creada`, cita fecha `lunes` |
+| `GET /mensajeria/citas` | 1 cita (la del lunes) |
+
+### Tests y lint tras los cambios
+
+```bash
+.venv/bin/python -m pytest -q
+# 51 passed (50 anteriores + 1 nuevo del rediseño del chat)
+
+.venv/bin/python -m ruff check src tests     # All checks passed!
+.venv/bin/python -m ruff format --check src tests   # 19 files already formatted
+```
+
+Pendiente (sin probar): clic real en un navegador (verificado HTML +
+endpoints con curl y TestClient); `iniciar.bat` con doble clic real en
+Windows; Postgres real y Docker, como antes.
